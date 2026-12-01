@@ -1,89 +1,31 @@
-# Warehouse Management System: UI
+# AI usage
 
-React + TypeScript (Vite) front end for the warehouse take-home, with Playwright end-to-end tests.
-It talks to a Django REST Framework API in a separate repository.
+## Tools
 
-- UI repository: `<UI_REPO_URL>`
-- API repository (setup README): `<API_REPO_URL>`
-- Hosted UI: `<HOSTED_UI_URL>` · Hosted API: `<HOSTED_API_URL>` · Login page: `<HOSTED_UI_URL>/login`
-- Documentation: [DESIGN.md](DESIGN.md) · [AI_USAGE.md](AI_USAGE.md)
+Claude (Anthropic's assistant, in the Claude chat interface) generated the first full draft of both repositories
+from the assignment brief: Django models, services and views, the React/TypeScript UI, the Playwright tests and the
+documentation. The code was written to the brief without added features.
 
-Demo usernames: `demo_admin`, `demo_auditor`, `demo_technician` (passwords are supplied separately, never stored here).
+## How outputs were checked (what was actually run)
 
-## What it does
+- Wrote 28 Django tests for permissions, validation, conflicts, stale unload, user administration, history and
+  seeding. A first run failed two tests (a wrong-password login returned 403 instead of 401 because no authenticate
+  header is sent); the login view was changed to return 401 explicitly and all 28 then passed.
+- Ran the real stack locally (Django on 127.0.0.1:8000, Vite on 127.0.0.1:5173, fresh SQLite) and executed the Playwright
+  suite. One test failed at first because my selector for the Role dropdown did not match its accessible name; the test
+  was fixed and all 12 tests passed on a fresh database and again on the same database.
+- Ran `seed_demo` twice and confirmed no duplicate users or pallets; checked `tsc` type checking and the production build;
+  confirmed `HOST`/`PORT` and `DATABASE_URL` handling, the `/health/` endpoint, and that the JSON report is written.
+- Looked at screenshots of the map (desktop and phone) and the dashboard.
 
-A 5x5 warehouse map (A-E by 1-5; A1 is the transfer point), load and unload of pallets, a shuttle
-status page, an auditor dashboard (current counts, 7-day occupancy chart, pallet list) and admin user
-management. Roles are enforced by the API as well as in the UI.
+## Remaining uncertainty
 
-## Supported runtimes
+- Deployment was done by me (API on PythonAnywhere free tier, UI on Vercel) following the assistant's instructions; the assistant could not access the hosted environment.
+  The Playwright suite was run against local servers only, not against the hosted site.
+- Only Chromium and a local environment were exercised; the 5-second update behaviour was tested locally, not over a slow network.
 
-- Node.js 20.19+ or 22.12+ (developed and tested on 22) and npm 10.
-- API: Python 3.10+ (see the API README).
+## My own verification
 
-## Run locally
-
-1. Start the API (see the API README): migrate, `seed_demo`, `runserver 127.0.0.1:8000 --noreload`,
-   with `CORS_ALLOWED_ORIGINS` set to the UI origin.
-2. UI:
-
-```bash
-npm install
-npm start        # http://127.0.0.1:5173 ; honours HOST and PORT
-```
-
-`npm run build` creates a static bundle in `dist/` (set the API URL at build time). For single-page
-hosting, serve `index.html` for unknown paths (`public/_redirects` does this on Netlify-style hosts).
-
-## Environment variables
-
-| Variable | Used by | Meaning |
-| --- | --- | --- |
-| `VITE_API_BASE_URL`, `REACT_APP_API_BASE_URL`, `API_BASE_URL` | dev server / build | API base URL baked into the UI (first one set wins; default `http://127.0.0.1:8000`) |
-| `HOST`, `PORT` | `npm start` | dev server address (defaults `127.0.0.1`, `5173`) |
-| `UI_BASE_URL` / `BASE_URL` | Playwright | UI under test (default `http://127.0.0.1:5173`) |
-| `API_BASE_URL` | Playwright | API used for test setup and cleanup (default `http://127.0.0.1:8000`) |
-| `EVAL_{ADMIN,AUDITOR,TECHNICIAN}_PASSWORD` | Playwright | demo account passwords (required) |
-| `EVAL_{ADMIN,AUDITOR,TECHNICIAN}_USERNAME` | Playwright | optional; default `demo_*` |
-| `PLAYWRIGHT_JSON_OUTPUT_FILE` | Playwright | JSON report path (default `test-results/results.json`) |
-
-See `.env.example` (placeholders only).
-
-## Tests
-
-The suite exercises the running UI and API (it does not start servers). With both running and the demo
-accounts seeded:
-
-```bash
-export EVAL_ADMIN_PASSWORD=... EVAL_AUDITOR_PASSWORD=... EVAL_TECHNICIAN_PASSWORD=...   # same values as the API seed
-export UI_BASE_URL=http://127.0.0.1:5173 API_BASE_URL=http://127.0.0.1:8000
-npx playwright install chromium     # once, unless Chromium is already installed
-npm test
-```
-
-`npm test` runs Playwright non-interactively on Chromium with the `list` reporter and a full JSON
-reporter (`PLAYWRIGHT_JSON_OUTPUT_FILE`).
-
-**Coverage (12 tests, one worker because they share one database):** login redirect and bad password;
-technician load, inspect and unload through the UI; duplicate pallet number, occupied/transfer
-destinations and form validation; API refusal of invalid loads; auditor read-only (UI and API); technician
-blocked from dashboard and user admin (UI and API); a load and an unload appearing in a second session
-within 5 seconds; dashboard counts, 7-bar chart and pallet table; shuttle page for all three roles; admin
-create/role change/password reset/remove access; phone-sized layout.
-
-**Recorded result (2026-11-28, local run, Chromium via Playwright 1.63.0, Node 22, Python 3.12, fresh SQLite
-database, then re-run on the same database):** 12 passed, 0 failed, 0 skipped, about 45 s per run.
-Backend: 28 Django tests passed (`python manage.py test tests` in the API repo).
-
-Tests clean up the pallets they create (unloaded again). Unloaded pallets stay in the history and removed
-test users stay as inactive accounts, so prefer a throwaway database over the hosted demo.
-
-## Known limitations
-
-- Hosted deployment and the free-tier hosting choice are not described here: fill in the URLs above after deploying.
-  Free tiers can sleep; the first request after idle may take several seconds.
-- Map updates use 3-second polling (not WebSockets).
-- The auth token has no expiry and is kept in `localStorage`; logging out revokes it for all of that user's sessions.
-- No login rate limiting, no audit log of admin actions, no pagination of the pallet list (24 storage locations at most).
-- Playwright covers the main workflows and failure paths, not every validation rule (those are covered by the backend tests).
-- Only Chromium was tested; no cross-browser or real-device testing.
+- I ran the project locally on Windows (Python 3.11, Node 24) with the provided scripts and tested the three roles in the browser.
+- I created the two GitHub repositories, deployed the API on PythonAnywhere and the UI on Vercel, and signed in to the live site with the demo accounts.
+- I read the code and design notes so that I can explain the data model, permissions and workflows.
