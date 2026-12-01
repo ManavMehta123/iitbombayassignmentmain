@@ -20,8 +20,12 @@ documentation. The code was written to the brief without added features.
 
 ## Remaining uncertainty
 
-- Not deployed by the assistant: hosting, the public repositories and the commit hashes are the candidate's to do.
-  The hosted environment (free-tier database, CORS values) is untested.
+- Deployment was done by me (API on PythonAnywhere free tier, UI on Vercel) following the assistant's instructions; the assistant could not access the hosted environment.
+  The Playwright suite was run against local servers only, not against the hosted site.
 - Only Chromium and a local environment were exercised; the 5-second update behaviour was tested locally, not over a slow network.
-- The candidate must read, run and be able to explain this code (including without AI) and should edit this file to
-  describe their own review and changes honestly.
+
+## My own verification
+
+- I ran the project locally on Windows (Python 3.11, Node 24) with the provided scripts and tested the three roles in the browser.
+- I created the two GitHub repositories, deployed the API on PythonAnywhere and the UI on Vercel, and signed in to the live site with the demo accounts.
+- I read the code and design notes so that I can explain the data model, permissions and workflows.
