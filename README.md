@@ -11,7 +11,7 @@ It talks to a Django REST Framework API in a separate repository.
 - Documentation: [DESIGN.md](DESIGN.md) · [AI_USAGE.md](AI_USAGE.md)
 
 Demo usernames: `demo_admin`, `demo_auditor`, `demo_technician`. The passwords are not stored in this
-repository; they are provided to the reviewers separately with the submission.
+repository; they are provided to the reviewers separately in the submission form.
 
 ## What it does
 
