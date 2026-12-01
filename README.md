@@ -25,7 +25,7 @@ the UI. Design decisions, permissions and the meaning of the chart are in [DESIG
 ### Option 1: hosted demo (nothing to install)
 
 1. Open https://iitbombayassignmentmain.vercel.app/login
-2. Sign in with one of the demo usernames, using the password provided with the submission.
+2. Sign in with one of the demo usernames, using the password provided in the submission form.
 
 | Username | Role | What to try |
 | --- | --- | --- |
